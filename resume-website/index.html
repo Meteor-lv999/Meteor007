@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meteor | 数据科学 · 个人简历</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="cursor-glow" id="cursor-glow"></div>
+    <canvas id="meteor-canvas"></canvas>
+    <div class="cyber-grid"></div>
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <header class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#home" class="logo">
+                <span class="logo-icon"><i class="fa-solid fa-meteor"></i></span>
+                <span class="logo-text">METEOR</span>
+            </a>
+            <nav class="nav-links" id="nav-links">
+                <a href="#home" class="active"><i class="fa-solid fa-house"></i> 首页</a>
+                <a href="#about"><i class="fa-solid fa-user-astronaut"></i> 关于我</a>
+                <a href="#awards"><i class="fa-solid fa-trophy"></i> 荣誉教育</a>
+                <a href="#experience"><i class="fa-solid fa-briefcase"></i> 实习项目</a>
+                <a href="#contact"><i class="fa-solid fa-satellite-dish"></i> 联系扫码</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="icon-btn" title="切换深色/浅色">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button id="menu-toggle" class="icon-btn menu-btn" title="菜单">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="hero section">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <div class="status-pill">
+                        <span class="pulse-dot"></span>
+                        AVAILABLE FOR INTERNSHIP · 2025级2班
+                    </div>
+                    <h1 class="glitch-title">
+                        <span class="highlight">METEOR</span>
+                    </h1>
+                    <h2 class="typing-container">
+                        <span class="bracket">&lt;</span>
+                        <span id="typing-text" class="typing"></span><span class="cursor">|</span>
+                        <span class="bracket">/&gt;</span>
+                    </h2>
+                    <p class="hero-desc">
+                        大连海洋大学 · 数据科学与大数据技术专业（2025级2班）。
+                        用数据洞察世界，用代码点燃流星。专注于 C/Java/Python 编程、大数据分析、Web 可视化与炫酷交互前端开发。
+                    </p>
+                    <div class="hero-btns">
+                        <a href="#experience" class="btn btn-primary">
+                            <i class="fa-solid fa-rocket"></i> 探索经历
+                        </a>
+                        <a href="#contact" class="btn btn-outline">
+                            <i class="fa-solid fa-qrcode"></i> 扫码/联系
+                        </a>
+                    </div>
+                    <div class="social-links">
+                        <a href="https://github.com" target="_blank" title="GitHub"><i class="fa-brands fa-github"></i></a>
+                        <a href="mailto:meteor@example.com" title="Email"><i class="fa-solid fa-envelope"></i></a>
+                        <a href="#" title="微信"><i class="fa-brands fa-weixin"></i></a>
+                        <a href="#" title="Bilibili"><i class="fa-brands fa-bilibili"></i></a>
+                    </div>
+                </div>
+
+                <div class="hero-avatar">
+                    <div class="orbit-ring ring-1"></div>
+                    <div class="orbit-ring ring-2"></div>
+                    <div class="orbit-ring ring-3"></div>
+
+                    <div class="avatar-wrapper">
+                        <svg class="cyber-avatar" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <radialGradient id="bgGlow" cx="50%" cy="45%" r="55%">
+                                    <stop offset="0%" stop-color="#172554"/>
+                                    <stop offset="60%" stop-color="#070b1e"/>
+                                    <stop offset="100%" stop-color="#03050f"/>
+                                </radialGradient>
+                                <linearGradient id="neonCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#00f0ff"/>
+                                    <stop offset="50%" stop-color="#6366f1"/>
+                                    <stop offset="100%" stop-color="#ff2d95"/>
+                                </linearGradient>
+                                <linearGradient id="visorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#0f172a"/>
+                                    <stop offset="45%" stop-color="#1e293b"/>
+                                    <stop offset="100%" stop-color="#020617"/>
+                                </linearGradient>
+                                <linearGradient id="shine" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+                                    <stop offset="35%" stop-color="#00f0ff" stop-opacity="0.2"/>
+                                    <stop offset="100%" stop-color="#ff2d95" stop-opacity="0"/>
+                                </linearGradient>
+                                <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="5" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+
+                            <circle cx="150" cy="150" r="138" fill="url(#bgGlow)"/>
+
+                            <g stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" fill="none">
+                                <circle cx="150" cy="150" r="112" stroke-dasharray="4 6"/>
+                                <ellipse cx="150" cy="150" rx="112" ry="42"/>
+                                <ellipse cx="150" cy="150" rx="42" ry="112"/>
+                            </g>
+
+                            <g fill="#00f0ff">
+                                <circle cx="78" cy="86" r="1.8" opacity="0.9"/>
+                                <circle cx="228" cy="104" r="1.4" opacity="0.7"/>
+                                <circle cx="212" cy="206" r="2" fill="#ff2d95" opacity="0.85"/>
+                                <circle cx="88" cy="198" r="1.5" opacity="0.6"/>
+                                <circle cx="152" cy="42" r="1.3" opacity="0.8"/>
+                            </g>
+
+                            <path d="M96 244 C108 212, 192 212, 204 244 L216 268 C180 282, 120 282, 84 268 Z"
+                                  fill="#0b1226" stroke="url(#neonCyan)" stroke-width="2"/>
+
+                            <path d="M72 150 C72 92, 108 58, 150 58 C192 58, 228 92, 228 150 C228 202, 196 232, 150 232 C104 232, 72 202, 72 150 Z"
+                                  fill="#0b132b" stroke="url(#neonCyan)" stroke-width="2.5"/>
+
+                            <rect x="92" y="112" width="116" height="78" rx="34"
+                                  fill="url(#visorGrad)" stroke="url(#neonCyan)" stroke-width="2"/>
+
+                            <path d="M104 138 C120 112, 148 104, 176 108 L128 178 C108 170, 98 156, 104 138 Z"
+                                  fill="url(#shine)" opacity="0.55"/>
+
+                            <rect x="112" y="142" width="26" height="10" rx="5" fill="#00f0ff" filter="url(#glow)"/>
+                            <rect x="162" y="142" width="26" height="10" rx="5" fill="#ff2d95" filter="url(#glow)"/>
+
+                            <path d="M126 172 Q138 164 150 172 T174 172"
+                                  fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" filter="url(#glow)"/>
+
+                            <rect x="56" y="140" width="14" height="30" rx="6" fill="#0f172a" stroke="#00f0ff" stroke-width="1.8"/>
+                            <rect x="230" y="140" width="14" height="30" rx="6" fill="#0f172a" stroke="#ff2d95" stroke-width="1.8"/>
+
+                            <line x1="150" y1="58" x2="150" y2="34" stroke="#00f0ff" stroke-width="2"/>
+                            <circle cx="150" cy="30" r="5" fill="#ff2d95" filter="url(#glow)"/>
+
+                            <g stroke="#00f0ff" stroke-opacity="0.55" stroke-width="1.5">
+                                <line x1="110" y1="258" x2="134" y2="258"/>
+                                <line x1="166" y1="258" x2="190" y2="258"/>
+                            </g>
+                        </svg>
+
+                        <div class="avatar-badge">
+                            <span class="badge-dot"></span> METEOR // 2025
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="marquee">
+                <div class="marquee-track">
+                    <span>C Language</span><span>✦</span><span>Java</span><span>✦</span><span>Python</span><span>✦</span>
+                    <span>SQL</span><span>✦</span><span>HTML5</span><span>✦</span><span>CSS3</span><span>✦</span>
+                    <span>JavaScript</span><span>✦</span><span>Vue3</span><span>✦</span><span>ECharts</span><span>✦</span>
+                    <span>Hadoop</span><span>✦</span><span>Spark</span><span>✦</span><span>Linux</span><span>✦</span>
+                    <span>C Language</span><span>✦</span><span>Java</span><span>✦</span><span>Python</span><span>✦</span>
+                    <span>SQL</span><span>✦</span><span>HTML5</span><span>✦</span><span>CSS3</span><span>✦</span>
+                    <span>JavaScript</span><span>✦</span><span>Vue3</span><span>✦</span><span>ECharts</span><span>✦</span>
+                    <span>Hadoop</span><span>✦</span><span>Spark</span><span>✦</span><span>Linux</span><span>✦</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="section">
+            <div class="container">
+                <h2 class="section-title reveal" data-sub="ABOUT ME">关于我</h2>
+
+                <div class="stats-grid reveal">
+                    <div class="stat-card card">
+                        <div class="stat-num" data-count="4">4</div>
+                        <div class="stat-label">核心项目</div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="stat-num" data-count="3">3</div>
+                        <div class="stat-label">竞赛奖项</div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="stat-num" data-count="90">90</div>
+                        <div class="stat-label">综合技能 %</div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="stat-num" data-count="2025">2025</div>
+                        <div class="stat-label">入学年份</div>
+                    </div>
+                </div>
+
+                <div class="about-grid">
+                    <div class="about-info card reveal">
+                        <h3><i class="fa-solid fa-id-card"></i> 基本档案</h3>
+                        <p>
+                            具备扎实的数据科学与软件工程基础，熟悉 C、Java、Python 编程语言及大数据处理流程与现代化 Web 交互设计。
+                            喜欢把枯燥的数据变成会呼吸的可视化大屏，也热衷于研究 CSS 炫酷动效与前端性能优化。
+                        </p>
+                        <ul class="info-list">
+                            <li><span>代号</span><strong>Meteor</strong></li>
+                            <li><span>院校</span><strong>大连海洋大学</strong></li>
+                            <li><span>专业</span><strong>数据科学与大数据技术</strong></li>
+                            <li><span>班级/年级</span><strong>2025级2班（2025.09 - 2029.06）</strong></li>
+                            <li><span>方向</span><strong>大数据分析 / Web 前端 / 数据可视化</strong></li>
+                            <li><span>状态</span><strong class="neon-text">寻找实习机会</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="about-skills card reveal">
+                        <h3><i class="fa-solid fa-layer-group"></i> 技能矩阵</h3>
+
+                        <div class="skill-item">
+                            <div class="skill-header"><span>HTML5 / CSS3 / JavaScript</span><span>90%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-level="90"></div></div>
+                        </div>
+
+                        <div class="skill-item">
+                            <div class="skill-header"><span>Python / SQL 数据分析</span><span>88%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-level="88"></div></div>
+                        </div>
+
+                        <div class="skill-item">
+                            <div class="skill-header"><span>C 语言程序设计</span><span>85%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-level="85"></div></div>
+                        </div>
+
+                        <div class="skill-item">
+                            <div class="skill-header"><span>Vue3 / ECharts 可视化</span><span>82%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-level="82"></div></div>
+                        </div>
+
+                        <div class="skill-item">
+                            <div class="skill-header"><span>Java 面向对象编程</span><span>80%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-level="80"></div></div>
+                        </div>
+
+                        <div class="skill-item">
+                            <div class="skill-header"><span>Hadoop / Spark 大数据基础</span><span>72%</span></div>
+                            <div class="skill-bar"><div class="skill-progress" data-level="72"></div></div>
+                        </div>
+
+                        <div class="skill-tags">
+                            <span>C</span><span>Java</span><span>Python</span><span>SQL</span>
+                            <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Vue3</span>
+                            <span>ECharts</span><span>MySQL</span><span>Linux</span><span>Git</span>
+                            <span>Pandas</span><span>Hadoop</span><span>Spark</span><span>Vite</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="awards" class="section">
+            <div class="container">
+                <h2 class="section-title reveal" data-sub="HONORS & EDUCATION">荣誉与教育</h2>
+                <div class="timeline">
+                    <div class="timeline-item left reveal">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content card">
+                            <span class="date">2026.03</span>
+                            <h3>华为ICT大赛 · 省一等奖</h3>
+                            <p>参加华为ICT大赛实践赛，围绕大数据与云计算方向完成团队项目与实操考核，荣获省级一等奖。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item right reveal">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content card">
+                            <span class="date">2025.12</span>
+                            <h3>全国大学生大数据分析技术竞赛 · 省二等奖</h3>
+                            <p>负责海洋数据清洗与可视化大屏前端实现，使用 ECharts + Canvas 动态渲染。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item left reveal">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content card">
+                            <span class="date">2025.11</span>
+                            <h3>全国大学生计算机设计大赛 · 校级三等奖</h3>
+                            <p>Web 应用开发组，完成响应式页面与动态数据交互模块。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item right reveal">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content card">
+                            <span class="date">2025.09 - 2029.06</span>
+                            <h3>大连海洋大学 · 数据科学与大数据技术</h3>
+                            <p>2025级2班本科。主修：C语言程序设计、Java程序设计、数据结构、数据库原理、Python、大数据技术原理、Web前端开发等。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience" class="section">
+            <div class="container">
+                <h2 class="section-title reveal" data-sub="EXPERIENCE">实习与项目</h2>
+                <div class="filter-btns reveal">
+                    <button class="filter-btn active" data-filter="all"><i class="fa-solid fa-border-all"></i> 全部</button>
+                    <button class="filter-btn" data-filter="intern"><i class="fa-solid fa-briefcase"></i> 实习</button>
+                    <button class="filter-btn" data-filter="project"><i class="fa-solid fa-code"></i> 项目</button>
+                </div>
+
+                <div class="exp-grid" id="exp-grid">
+                    <article class="exp-card card tilt-card reveal" data-category="intern">
+                        <div class="exp-tag">INTERN</div>
+                        <span class="exp-date"><i class="fa-regular fa-calendar"></i> 2026.07 - 2026.09</span>
+                        <h3>大数据分析 / 前端开发实习生</h3>
+                        <p class="exp-org">某互联网科技有限公司</p>
+                        <p>参与数据看板与后台管理系统迭代，使用 Vue3 + ECharts 开发可视化组件，配合 Python 完成数据清洗与指标展示优化。</p>
+                        <div class="tech-tags">
+                            <span>Vue3</span><span>ECharts</span><span>Python</span><span>SQL</span>
+                        </div>
+                    </article>
+
+                    <article class="exp-card card tilt-card reveal" data-category="project">
+                        <div class="exp-tag project">PROJECT</div>
+                        <span class="exp-date"><i class="fa-regular fa-calendar"></i> 2025.12 - 2026.03</span>
+                        <h3>海洋生态数据可视化平台</h3>
+                        <p class="exp-org">核心前端 / 数据可视化</p>
+                        <p>独立完成前端架构，展示近十年近海温度、水质变化趋势，支持多维筛选、暗黑模式与响应式大屏。</p>
+                        <div class="tech-tags">
+                            <span>HTML5</span><span>CSS Grid</span><span>JS</span><span>ECharts</span>
+                        </div>
+                    </article>
+
+                    <article class="exp-card card tilt-card reveal" data-category="project">
+                        <div class="exp-tag project">PROJECT</div>
+                        <span class="exp-date"><i class="fa-regular fa-calendar"></i> 2025.10 - 2025.12</span>
+                        <h3>校园二手书交易 Web 端</h3>
+                        <p class="exp-org">前端交互与状态管理</p>
+                        <p>负责页面交互与购物车状态管理，LocalStorage 离线持久化，封装通用表单校验与筛选组件。</p>
+                        <div class="tech-tags">
+                            <span>JavaScript</span><span>Flexbox</span><span>LocalStorage</span>
+                        </div>
+                    </article>
+
+                    <article class="exp-card card tilt-card reveal" data-category="intern">
+                        <div class="exp-tag">INTERN</div>
+                        <span class="exp-date"><i class="fa-regular fa-calendar"></i> 2026.01 - 2026.02</span>
+                        <h3>Web 开发实训生</h3>
+                        <p class="exp-org">校园创新实验室</p>
+                        <p>维护学院官网及报名系统，修复多端样式兼容问题，编写接口文档与前端测试用例。</p>
+                        <div class="tech-tags">
+                            <span>HTML/CSS</span><span>Git</span><span>响应式</span>
+                        </div>
+                    </article>
+                </div>
+                <p class="note-tip">*注：以上经历与荣誉为课程作业演示虚构内容，仅用于前端技术展示。</p>
+            </div>
+        </section>
+
+        <section id="contact" class="section">
+            <div class="container">
+                <h2 class="section-title reveal" data-sub="CONTACT & QR">联系与扫码</h2>
+                <div class="contact-grid">
+                    <div class="contact-wrapper card reveal">
+                        <h3 class="card-subtitle"><i class="fa-solid fa-terminal"></i> 发送信号</h3>
+                        <form id="contact-form" novalidate>
+                            <div class="form-group">
+                                <label for="name">姓名 / 称呼 <span class="required">*</span></label>
+                                <input type="text" id="name" placeholder="请输入您的姓名">
+                                <small class="error-msg" id="name-error"></small>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">邮箱 <span class="required">*</span></label>
+                                <input type="email" id="email" placeholder="example@mail.com">
+                                <small class="error-msg" id="email-error"></small>
+                            </div>
+                            <div class="form-group">
+                                <label for="message">留言内容 <span class="required">*</span></label>
+                                <textarea id="message" rows="4" placeholder="请输入想对我说的话..."></textarea>
+                                <small class="error-msg" id="message-error"></small>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fa-solid fa-paper-plane"></i> 发送消息
+                            </button>
+                            <p class="form-success" id="form-success"></p>
+                        </form>
+                    </div>
+
+                    <div class="qr-card card reveal">
+                        <h3 class="card-subtitle"><i class="fa-solid fa-qrcode"></i> 扫码访问本站</h3>
+                        <div class="qr-box">
+                            <img id="qr-img" src="" alt="个人简历网站访问二维码">
+                        </div>
+                        <p class="qr-tip" id="qr-tip">
+                            部署公网后自动生成当前网址二维码，可直接截图附入实验报告。
+                        </p>
+                        <div class="qr-url-box">
+                            <input type="url" id="qr-url-input" placeholder="输入公网网址，如 https://xxx.vercel.app">
+                            <button type="button" id="qr-update-btn" class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-rotate"></i> 生成二维码
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-line"></div>
+        <p>© 2026 METEOR · 个人简历网站 | 大连海洋大学 数据科学与大数据技术 2025级2班</p>
+        <p class="disclaimer">以上信息皆虚构</p>
+    </footer>
+
+    <button id="back-to-top" class="back-to-top" title="返回顶部">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+</html>
