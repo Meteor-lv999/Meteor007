@@ -71,8 +71,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typingText) {
         const words = [
             "Data Science & Big Data",
-            "Web 可视化开发者",
-            "AI / 数据分析探索者",
+            "C / Java / Python 开发者",
+            "Web 可视化探索者",
             "Meteor · 2025级2班"
         ];
         let wordIndex = 0;
@@ -270,28 +270,394 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    /* 8. 访问二维码动态生成 */
-    const qrImg = document.getElementById("qr-img");
+    /* 8. 纯本地二维码生成器（Canvas 直接绘制，无任何外链依赖） */
+    function generateQRMatrix(text) {
+        const bytes = Array.from(new TextEncoder().encode(text));
+        // 纠错级别 M 版本 1-10 参数表
+        const spec = [
+            null,
+            { v: 1, blocks: [16], ecc: 10 },
+            { v: 2, blocks: [28], ecc: 16 },
+            { v: 3, blocks: [44], ecc: 26 },
+            { v: 4, blocks: [32, 32], ecc: 18 },
+            { v: 5, blocks: [43, 43], ecc: 24 },
+            { v: 6, blocks: [27, 27, 27, 27], ecc: 16 },
+            { v: 7, blocks: [31, 31, 31, 31], ecc: 18 },
+            { v: 8, blocks: [38, 38, 39, 39], ecc: 22 },
+            { v: 9, blocks: [36, 36, 36, 37, 37], ecc: 22 },
+            { v: 10, blocks: [43, 43, 43, 43, 44], ecc: 26 }
+        ];
+
+        let cfg = null;
+        for (let ver = 1; ver <= 10; ver++) {
+            const totalData = spec[ver].blocks.reduce((a, b) => a + b, 0);
+            const headerBits = ver < 10 ? 4 + 8 : 4 + 16;
+            if (bytes.length * 8 + headerBits <= totalData * 8) {
+                cfg = spec[ver];
+                break;
+            }
+        }
+        if (!cfg) cfg = spec[10];
+
+        const ver = cfg.v;
+        const size = 17 + 4 * ver;
+
+        // GF(256) 表
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+            EXP[i] = x;
+            LOG[x] = i;
+            x <<= 1;
+            if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+        const mul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+        function rsGen(deg) {
+            let poly = [1];
+            for (let i = 0; i < deg; i++) {
+                const next = new Array(poly.length + 1).fill(0);
+                for (let j = 0; j < poly.length; j++) {
+                    next[j] ^= poly[j];
+                    next[j + 1] ^= mul(poly[j], EXP[i]);
+                }
+                poly = next;
+            }
+            return poly;
+        }
+
+        function rsEcc(data, eccLen) {
+            const gen = rsGen(eccLen);
+            const res = new Uint8Array(data.length + eccLen);
+            res.set(data);
+            for (let i = 0; i < data.length; i++) {
+                const f = res[i];
+                if (f !== 0) {
+                    for (let j = 0; j < gen.length; j++) {
+                        res[i + j] ^= mul(gen[j], f);
+                    }
+                }
+            }
+            return Array.from(res.slice(data.length));
+        }
+
+        // 数据比特流
+        const bits = [];
+        const pushBits = (val, len) => {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+
+        pushBits(4, 4); // Byte mode
+        pushBits(bytes.length, ver < 10 ? 8 : 16);
+        bytes.forEach(b => pushBits(b, 8));
+
+        const totalDataCW = cfg.blocks.reduce((a, b) => a + b, 0);
+        const maxBits = totalDataCW * 8;
+        for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCW = [];
+        for (let i = 0; i < bits.length; i += 8) {
+            let b = 0;
+            for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+            dataCW.push(b);
+        }
+        const pads = [0xec, 0x11];
+        let padIdx = 0;
+        while (dataCW.length < totalDataCW) {
+            dataCW.push(pads[padIdx % 2]);
+            padIdx++;
+        }
+
+        // 分块 + RS
+        const dataBlocks = [];
+        const eccBlocks = [];
+        let offset = 0;
+        cfg.blocks.forEach(len => {
+            const blk = dataCW.slice(offset, offset + len);
+            offset += len;
+            dataBlocks.push(blk);
+            eccBlocks.push(rsEcc(blk, cfg.ecc));
+        });
+
+        const finalCW = [];
+        const maxBlkLen = Math.max(...cfg.blocks);
+        for (let i = 0; i < maxBlkLen; i++) {
+            dataBlocks.forEach(blk => {
+                if (i < blk.length) finalCW.push(blk[i]);
+            });
+        }
+        for (let i = 0; i < cfg.ecc; i++) {
+            eccBlocks.forEach(blk => finalCW.push(blk[i]));
+        }
+
+        // 最终比特流
+        const stream = [];
+        finalCW.forEach(b => {
+            for (let i = 7; i >= 0; i--) stream.push((b >> i) & 1);
+        });
+        const remBits = size * size - (17 * 17 + 0);
+        // 补余量
+        while (stream.length < 4000) stream.push(0);
+
+        // 矩阵与功能模块标记
+        const matrix = Array.from({ length: size }, () => new Array(size).fill(0));
+        const func = Array.from({ length: size }, () => new Array(size).fill(false));
+
+        function setFunc(r, c, val) {
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+                matrix[r][c] = val;
+                func[r][c] = true;
+            }
+        }
+
+        function placeFinder(r, c) {
+            for (let i = -1; i <= 7; i++) {
+                for (let j = -1; j <= 7; j++) {
+                    const rr = r + i, cc = c + j;
+                    if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+                    const inOuter = i >= 0 && i <= 6 && j >= 0 && j <= 6;
+                    const dark =
+                        inOuter &&
+                        (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4));
+                    setFunc(rr, cc, dark ? 1 : 0);
+                }
+            }
+        }
+
+        placeFinder(0, 0);
+        placeFinder(size - 7, 0);
+        placeFinder(0, size - 7);
+
+        // 对齐图案
+        const alignTable = {
+            1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
+            6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+        };
+        const aligns = alignTable[ver] || [];
+        aligns.forEach(ar => {
+            aligns.forEach(ac => {
+                if ((ar === 6 && ac === 6) ||
+                    (ar === 6 && ac === size - 7) ||
+                    (ar === size - 7 && ac === 6)) return;
+                for (let i = -2; i <= 2; i++) {
+                    for (let j = -2; j <= 2; j++) {
+                        const dark = Math.max(Math.abs(i), Math.abs(j)) !== 1;
+                        setFunc(ar + i, ac + j, dark ? 1 : 0);
+                    }
+                }
+            });
+        });
+
+        // 定时图案
+        for (let i = 8; i < size - 8; i++) {
+            const val = i % 2 === 0 ? 1 : 0;
+            if (!func[6][i]) setFunc(6, i, val);
+            if (!func[i][6]) setFunc(i, 6, val);
+        }
+
+        // 暗模块
+        setFunc(size - 8, 8, 1);
+
+        // 预留格式信息区
+        for (let i = 0; i < 9; i++) {
+            if (!func[8][i]) setFunc(8, i, 0);
+            if (!func[i][8]) setFunc(i, 8, 0);
+        }
+        for (let i = 0; i < 8; i++) {
+            if (!func[8][size - 1 - i]) setFunc(8, size - 1 - i, 0);
+            if (!func[size - 1 - i][8]) setFunc(size - 1 - i, 8, 0);
+        }
+
+        // 版本信息（v>=7）
+        if (ver >= 7) {
+            const verInfoMap = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
+            const vBits = verInfoMap[ver] || 0;
+            for (let i = 0; i < 18; i++) {
+                const bit = (vBits >> i) & 1;
+                const r = Math.floor(i / 3);
+                const c = size - 11 + (i % 3);
+                setFunc(r, c, bit);
+                setFunc(c, r, bit);
+            }
+        }
+
+        // 放置数据
+        let dataIdx = 0;
+        let upward = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+            if (col === 6) col--;
+            for (let rowStep = 0; rowStep < size; rowStep++) {
+                const row = upward ? size - 1 - rowStep : rowStep;
+                for (let k = 0; k < 2; k++) {
+                    const c = col - k;
+                    if (!func[row][c]) {
+                        matrix[row][c] = stream[dataIdx] || 0;
+                        dataIdx++;
+                    }
+                }
+            }
+            upward = !upward;
+        }
+
+        // 掩码 & 评分（用掩码 0 最简单稳定）
+        const maskFn = [
+            (r, c) => (r + c) % 2 === 0,
+            (r, c) => r % 2 === 0,
+            (r, c) => c % 3 === 0,
+            (r, c) => (r + c) % 3 === 0,
+            (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+            (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+            (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+            (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+
+        function cloneAndMask(maskIndex) {
+            const m = matrix.map(row => row.slice());
+            const fn = maskFn[maskIndex];
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (!func[r][c] && fn(r, c)) {
+                        m[r][c] ^= 1;
+                    }
+                }
+            }
+            // 写入格式信息（纠错级别 M = 00）
+            const data5 = (0 << 3) | maskIndex;
+            let d = data5 << 10;
+            const g = 0x537;
+            for (let i = 14; i >= 10; i--) {
+                if ((d >> i) & 1) d ^= g << (i - 10);
+            }
+            const fmt = ((data5 << 10) | d) ^ 0x5412;
+
+            // 放置格式位
+            const coords1 = [
+                [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+                [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+            ];
+            const coords2 = [
+                [size - 1, 8], [size - 2, 8], [size - 3, 8], [size - 4, 8],
+                [size - 5, 8], [size - 6, 8], [size - 7, 8],
+                [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5],
+                [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1]
+            ];
+            for (let i = 0; i < 15; i++) {
+                const bit = (fmt >> i) & 1;
+                const [r1, c1] = coords1[14 - i];
+                const [r2, c2] = coords2[14 - i];
+                m[r1][c1] = bit;
+                m[r2][c2] = bit;
+            }
+            m[size - 8][8] = 1;
+            return m;
+        }
+
+        // 简单评分选最优掩码
+        function penalty(m) {
+            let score = 0;
+            for (let r = 0; r < size; r++) {
+                let run = 1;
+                for (let c = 1; c < size; c++) {
+                    if (m[r][c] === m[r][c - 1]) run++;
+                    else {
+                        if (run >= 5) score += 3 + (run - 5);
+                        run = 1;
+                    }
+                }
+                if (run >= 5) score += 3 + (run - 5);
+            }
+            for (let c = 0; c < size; c++) {
+                let run = 1;
+                for (let r = 1; r < size; r++) {
+                    if (m[r][c] === m[r - 1][c]) run++;
+                    else {
+                        if (run >= 5) score += 3 + (run - 5);
+                        run = 1;
+                    }
+                }
+                if (run >= 5) score += 3 + (run - 5);
+            }
+            for (let r = 0; r < size - 1; r++) {
+                for (let c = 0; c < size - 1; c++) {
+                    const v = m[r][c];
+                    if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) score += 3;
+                }
+            }
+            let dark = 0;
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) dark += m[r][c];
+            }
+            const ratio = (dark * 100) / (size * size);
+            score += Math.floor(Math.abs(ratio - 50) / 5) * 10;
+            return score;
+        }
+
+        let best = null;
+        let bestScore = Infinity;
+        for (let mask = 0; mask < 8; mask++) {
+            const candidate = cloneAndMask(mask);
+            const s = penalty(candidate);
+            if (s < bestScore) {
+                bestScore = s;
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    function renderLocalQR(url) {
+        const container = document.getElementById("qr-container");
+        if (!container) return;
+        container.innerHTML = "";
+
+        const matrix = generateQRMatrix(url);
+        const modules = matrix.length;
+        const quiet = 4;
+        const total = modules + quiet * 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = 220;
+        canvas.height = 220;
+
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, 220, 220);
+
+        const cell = 220 / total;
+        ctx.fillStyle = "#000000";
+        for (let r = 0; r < modules; r++) {
+            for (let c = 0; c < modules; c++) {
+                if (matrix[r][c]) {
+                    ctx.fillRect(
+                        Math.floor((c + quiet) * cell),
+                        Math.floor((r + quiet) * cell),
+                        Math.ceil(cell),
+                        Math.ceil(cell)
+                    );
+                }
+            }
+        }
+        container.appendChild(canvas);
+    }
+
     const qrUrlInput = document.getElementById("qr-url-input");
     const qrUpdateBtn = document.getElementById("qr-update-btn");
     const qrTip = document.getElementById("qr-tip");
+    const qrContainer = document.getElementById("qr-container");
 
-    function renderQR(url) {
-        if (!qrImg) return;
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(url)}`;
-    }
-
-    if (qrImg) {
-        let defaultUrl = "https://your-resume-site.vercel.app";
+    if (qrContainer) {
+        let defaultUrl = "https://meteor-lv999.github.io/Meteor007/resume-website/";
         if (location.protocol === "http:" || location.protocol === "https:") {
             defaultUrl = location.href;
-            if (qrTip) qrTip.textContent = "已根据当前公网网址生成二维码，可截图附入实验报告。";
+            if (qrTip) qrTip.textContent = "已根据当前网址本地生成二维码，可直接截图附入实验报告。";
         } else {
-            if (qrTip) qrTip.textContent = "本地预览显示示例二维码；部署公网后自动生成真实网址二维码。";
+            if (qrTip) qrTip.textContent = "本地预览已生成 GitHub Pages 地址二维码，部署后手机扫码可访问。";
         }
 
         if (qrUrlInput) qrUrlInput.value = defaultUrl;
-        renderQR(defaultUrl);
+        renderLocalQR(defaultUrl);
 
         if (qrUpdateBtn && qrUrlInput) {
             qrUpdateBtn.addEventListener("click", () => {
@@ -300,8 +666,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (qrTip) qrTip.textContent = "请先输入公网网址";
                     return;
                 }
-                renderQR(url);
-                if (qrTip) qrTip.textContent = "已重新生成二维码，手机扫码可测试";
+                renderLocalQR(url);
+                if (qrTip) qrTip.textContent = "已重新生成本地二维码，手机扫码可测试";
             });
         }
     }

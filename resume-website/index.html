@@ -391,13 +391,13 @@
                     <div class="qr-card card reveal">
                         <h3 class="card-subtitle"><i class="fa-solid fa-qrcode"></i> 扫码访问本站</h3>
                         <div class="qr-box">
-                            <img id="qr-img" src="" alt="个人简历网站访问二维码">
+                            <div id="qr-container"></div>
                         </div>
                         <p class="qr-tip" id="qr-tip">
-                            部署公网后自动生成当前网址二维码，可直接截图附入实验报告。
+                            纯本地算法生成二维码，不依赖任何外部接口，可直接截图附入实验报告。
                         </p>
                         <div class="qr-url-box">
-                            <input type="url" id="qr-url-input" placeholder="输入公网网址，如 https://xxx.vercel.app">
+                            <input type="url" id="qr-url-input" placeholder="输入公网网址">
                             <button type="button" id="qr-update-btn" class="btn btn-outline btn-sm">
                                 <i class="fa-solid fa-rotate"></i> 生成二维码
                             </button>

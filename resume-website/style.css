@@ -1326,4 +1326,26 @@ textarea:focus-visible {
         -webkit-text-fill-color: #111 !important;
         color: #111 !important;
     }
+    #qr-container img,
+#qr-container canvas {
+    display: block;
+    width: 190px !important;
+    height: 190px !important;
+    object-fit: contain;
+}
+#qr-container {
+    width: 190px;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#qr-container canvas,
+#qr-container img {
+    display: block;
+    width: 190px !important;
+    height: 190px !important;
+    border-radius: 6px;
+}
 }
